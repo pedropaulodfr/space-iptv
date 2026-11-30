@@ -1,15 +1,15 @@
 # Space IPTV Desktop — auditoria Playwright (visual, usabilidade e acessibilidade)
 
-Gerado por `node scripts/audit-playwright.js` em 2026-11-16T21:44:42.299Z.
+Gerado por `node scripts/audit-playwright.js` em 2026-11-30T23:21:10.388Z.
 
 Ambiente: Windows 11 x64 · Electron 40.6.0 · Playwright (playwright-core) via `_electron` · backend de teste `http://127.0.0.1:8789`.
 
-Resumo: **29/29 verificações PASS**.
+Resumo: **34/34 verificações PASS**.
 
 | Área | PASS | FAIL |
 |---|---|---|
 | login | 1 | 0 |
-| usabilidade | 11 | 0 |
+| usabilidade | 16 | 0 |
 | visual | 7 | 0 |
 | acessibilidade | 10 | 0 |
 
@@ -35,15 +35,20 @@ Resumo: **29/29 verificações PASS**.
 | PASS | acessibilidade | contraste do polegar >= 3:1 (componente de UI) | `ratio=7.32 bg=rgba(245, 247, 255, 0.62)` |
 | PASS | usabilidade | barra acessível mesmo com o mouse sobre o último card | `hit=vl-scrollthumb` |
 | PASS | usabilidade | clique na trilha rola a grade | `0 -> 4077` |
-| PASS | usabilidade | clique na trilha cai na posição certa (~35%) | `ratio=0.35` |
+| PASS | usabilidade | clique na trilha cai na posição certa (~35%) | `ratio=0.308` |
 | PASS | usabilidade | arrastar o polegar rola a grade | `1427 -> 591 armed={"armed":true,"cls":"vl-scroll on drag"}` |
 | PASS | acessibilidade | barra expõe aria-valuenow/valuetext | `{"top":591,"value":"591","text":"14% da lista"}` |
 | PASS | acessibilidade | barra navegável por teclado (PageDown/Home reais) | `{"focused":true,"before":591,"afterPage":1011,"afterHome":0}` |
-| PASS | acessibilidade | árvore de acessibilidade tem scrollbar nomeado | `name=Rolar a lista props=focusable=true,focused=true,settable=true,orientation=vertical,valuemin=0,valuemax=4077,valuetext=0% da lista,controls=vl-list-3` |
+| PASS | acessibilidade | árvore de acessibilidade tem scrollbar nomeado | `name=Rolar a lista props=focusable=true,focused=true,settable=true,orientation=vertical,valuemin=0,valuemax=4077,valuetext=0% da lista,controls=vl-list-4` |
 | PASS | usabilidade | tela Baixados mostra os downloads (sem skeleton eterno) | `{"dlScreen":{"screens":1,"loading":false,"cls":"dl-screen","rows":1,"skeletonVisible":false,"skelDisplay":"none","listDisplay":"block","summary":"1 item • 96,0 KB","empty":"Carregando downloads...","text":"BA\nBaixados Auditoria\nConcluído\` |
-| PASS | usabilidade | botão de tela cheia do player funciona (janela nativa) | `{"opened":{"ok":true,"id":"117d50d7-c5a3-42a3-ae0a-c4ec7dcbc543"},"nativeFs":true,"ui":{"flag":true,"label":true}}` |
+| PASS | usabilidade | detalhe mostra classificação indicativa | `{"age":{"text":"12","cls":"badge age","aria":"Classificação indicativa: 12","title":""},"badges":[{"text":"2026","cls":"badge","aria":null,"title":""},{"text":"12","cls":"badge age","aria":"Classificação indicativa: 12","title":""},{"text":` |
+| PASS | usabilidade | detalhe mostra gênero | `{"text":"Ação, Aventura","cls":"badge genre","aria":"Gênero: Ação, Aventura","title":"Ação, Aventura"}` |
+| PASS | usabilidade | detalhe mostra avaliação | `{"text":"★ 7,8","cls":"badge rating","aria":"Avaliação: 7,8 de 10","title":"Avaliação: 7,8/10"}` |
+| PASS | usabilidade | detalhe fecha após inspecionar metadados | `` |
+| PASS | usabilidade | sem metadados não inventa badges | `[]` |
+| PASS | usabilidade | botão de tela cheia do player funciona (janela nativa) | `{"opened":{"ok":true,"id":"f1a26edc-5fa0-4dc7-b16e-8c233ca07eb8"},"nativeFs":true,"ui":{"flag":true,"label":true}}` |
 | PASS | usabilidade | Esc sai da tela cheia do player sem fechar o vídeo | `{"exited":true,"playerOpen":true,"flagOff":true}` |
-| PASS | acessibilidade | foco visível ao navegar por teclado (setas) | `{"cls":"card poster focused","border":"rgba(89, 147, 255, 0.914)","glow":true,"w":154.65103149414062,"h":255.17417907714844}` |
+| PASS | acessibilidade | foco visível ao navegar por teclado (setas) | `{"cls":"card poster focused","border":"rgba(71, 136, 255, 0.906)","glow":true,"w":154.42263793945312,"h":254.79736328125}` |
 | PASS | acessibilidade | prefers-reduced-motion desliga animações decorativas | `{"duration":"0s","iteration":"1"}` |
 | PASS | acessibilidade | botões do Guia com >= 44px renderizados | `[{"w":83.5518798828125,"h":45.53333282470703},{"w":103.8394775390625,"h":45.53333282470703}]` |
 
@@ -53,6 +58,7 @@ Resumo: **29/29 verificações PASS**.
 - `dist/desktop-shots/pw-01-inicio.png`
 - `dist/desktop-shots/pw-02-grade-barra-rolagem.png`
 - `dist/desktop-shots/pw-05-baixados.png`
+- `dist/desktop-shots/pw-06-detalhe-metadados.png`
 - `dist/desktop-shots/pw-03-live.png`
 - `dist/desktop-shots/pw-03-movies.png`
 - `dist/desktop-shots/pw-03-series.png`

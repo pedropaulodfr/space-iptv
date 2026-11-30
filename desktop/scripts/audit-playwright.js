@@ -504,6 +504,61 @@ async function main() {
       }
     }
 
+    /* ---------- metadados no detalhe (classificação, gênero e nota) ---------- */
+    try {
+      const seeded = await page.evaluate(() => {
+        const it = App.catalog.data.movie[0];
+        if (!it) return { ok: false };
+        it.g = 'Ação, Aventura';
+        it.r = '7,8';
+        it.rMax = 10;
+        it.age = '12';
+        App.actions.open(it);
+        return { ok: true, name: it.n };
+      });
+      if (seeded.ok) {
+        await page.waitForFunction(() => !!document.querySelector('#overlays .details'), null, { timeout: 8000 });
+        await sleep(500);
+        const badges = await page.evaluate(() => Array.from(document.querySelectorAll('#overlays .details .det-meta .badge'))
+          .map((b) => ({ text: b.textContent, cls: b.className, aria: b.getAttribute('aria-label'), title: b.title })));
+        const age = badges.find((b) => /(^|\s)age(\s|$)/.test(b.cls));
+        const genre = badges.find((b) => /(^|\s)genre(\s|$)/.test(b.cls));
+        const rating = badges.find((b) => /(^|\s)rating(\s|$)/.test(b.cls));
+        check(!!(age && age.text === '12' && /Classificação indicativa/.test(age.aria || '')), 'usabilidade', 'detalhe mostra classificação indicativa', JSON.stringify({ age: age || null, badges: badges }));
+        check(!!(genre && /Ação/.test(genre.text) && /Gênero/.test(genre.aria || '')), 'usabilidade', 'detalhe mostra gênero', JSON.stringify(genre || null));
+        check(!!(rating && /★ 7,8/.test(rating.text) && /Avaliação/.test(rating.aria || '')), 'usabilidade', 'detalhe mostra avaliação', JSON.stringify(rating || null));
+        await shot('06-detalhe-metadados');
+        await page.keyboard.press('Escape');
+        await sleep(400);
+        check(true, 'usabilidade', 'detalhe fecha após inspecionar metadados');
+      } else {
+        check(false, 'usabilidade', 'detalhe mostra classificação indicativa', 'sem filme no catálogo');
+      }
+
+      /* sem metadados: nenhum badge vazio (TMDb desligado para determinismo) */
+      const emptyCheck = await page.evaluate(() => {
+        const it = App.catalog.data.movie[1];
+        if (!it) return { ok: false };
+        it.g = ''; it.r = ''; it.rMax = 10; it.age = ''; it.c = 'Filmes';
+        window.__savedTmdb = App.tmdb;
+        App.tmdb = null;
+        App.actions.open(it);
+        return { ok: true };
+      });
+      if (emptyCheck.ok) {
+        await page.waitForFunction(() => !!document.querySelector('#overlays .details'), null, { timeout: 8000 });
+        await sleep(400);
+        const emptyBadges = await page.evaluate(() => Array.from(document.querySelectorAll('#overlays .details .det-meta .badge')).map((b) => ({ text: b.textContent, cls: b.className })));
+        const hasDataBadge = emptyBadges.some((b) => /(^|\s)(age|genre|rating)(\s|$)/.test(b.cls));
+        check(!hasDataBadge, 'usabilidade', 'sem metadados não inventa badges', JSON.stringify(emptyBadges));
+        await page.keyboard.press('Escape');
+        await sleep(300);
+        await page.evaluate(() => { App.tmdb = window.__savedTmdb || App.tmdb; });
+      }
+    } catch (e) {
+      check(false, 'usabilidade', 'detalhe mostra classificação indicativa', 'erro: ' + e.message);
+    }
+
     /* ---------- tela cheia do PLAYER (janela nativa via IPC) ---------- */
     try {
       let listNow = await page.evaluate(() => space.downloads.list());

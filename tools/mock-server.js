@@ -19,7 +19,7 @@ function seriesInfo(id) {
   const eps = {}; for (let s = 1; s <= 3; s++) { eps[s] = []; for (let e = 1; e <= 12; e++) eps[s].push({ id: String(id * 100 + s * 20 + e), episode_num: e, title: 'Episodio ' + e, container_extension: 'mkv', info: { duration: '45:00', plot: 'Resumo.' } }); }
   return {
     info: {
-      plot: 'Sinopse de teste da serie ' + id + '. '.repeat(1), genre: 'Drama', releaseDate: '2015-05-05', rating: '8',
+      plot: 'Sinopse de teste da serie ' + id + '. '.repeat(1), genre: 'Drama', releaseDate: '2015-05-05', rating: '8', mpaa_rating: '14',
       cover: IMG + 's' + ((id % 4) + 1) + '.png', backdrop_path: [IMG + 'b' + ((id % 4) + 1) + '.png']
     },
     episodes: eps
@@ -42,7 +42,7 @@ http.createServer((req, res) => {
       case 'get_series_categories': return send(serCats);
       case 'get_series': return send(ser);
       case 'get_series_info': return send(seriesInfo(+q.get('series_id')));
-      case 'get_vod_info': return send({ info: { plot: 'Descricao de teste do filme.', genre: 'Acao', duration: '1:50:00', releasedate: '2020-01-01', movie_image: IMG + 'p' + ((+q.get('vod_id') % 8) + 1) + '.png', backdrop_path: [IMG + 'b' + ((+q.get('vod_id') % 4) + 1) + '.png'] } });
+      case 'get_vod_info': return send({ info: { plot: 'Descricao de teste do filme.', genre: 'Ação, Aventura', duration: '1:50:00', releasedate: '2020-01-01', rating: '7.8', rating_5based: 4, mpaa_rating: '12', movie_image: IMG + 'p' + ((+q.get('vod_id') % 8) + 1) + '.png', backdrop_path: [IMG + 'b' + ((+q.get('vod_id') % 4) + 1) + '.png'] } });
     }
     return send([]);
   }
