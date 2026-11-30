@@ -139,6 +139,10 @@ body.playing #shell,body.playing #overlays{visibility:hidden}
 .det-info{flex:1;min-width:0;display:flex;flex-direction:column}
 .det-info h1{font-family:var(--font-display);font-weight:800;font-size:40px;line-height:50px;margin-bottom:12px}
 .det-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+/* classificação indicativa, gênero e avaliação */
+.det-meta .badge.age{background:rgba(255,193,7,.14);border-color:rgba(255,193,7,.55);color:#FFE08A;font-weight:600}
+.det-meta .badge.genre{background:rgba(245,247,255,.06);border-color:rgba(255,255,255,.25);color:rgba(245,247,255,.88);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.det-meta .badge.rating{background:rgba(66,133,255,.22);border-color:rgba(66,133,255,.65);color:var(--softWhite);font-weight:600}
 .det-plot{font-size:19px;line-height:30px;color:rgba(245,247,255,.82);max-height:150px;overflow:hidden;margin-bottom:26px}
 .det-btns{display:flex;gap:18px;margin-bottom:24px;padding:6px}
 .seasons{display:flex;gap:12px;padding:8px 6px;flex-wrap:nowrap;overflow:hidden}

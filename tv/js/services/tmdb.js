@@ -68,12 +68,12 @@
   /* -------------------------------------------------------------- cache --- */
   function doCache(k) {
     var c = App.store.get('tmdb.' + k, null);
-    if (!c || !c.at || Date.now() - c.at > TTL) return undefined;
+    if (!c || c.v !== 2 || !c.at || Date.now() - c.at > TTL) return undefined;
     return c.d || null;
   }
   function guardar(k, d) {
     if (!d) { App.store.del('tmdb.' + k); return; }
-    App.store.set('tmdb.' + k, { at: Date.now(), d: d });
+    App.store.set('tmdb.' + k, { v: 2, at: Date.now(), d: d });
     aparar();
   }
   /* mantem o cache pequeno: apaga as entradas mais antigas quando passa do limite */
@@ -181,16 +181,60 @@
   }
 
   function meta(o) {
+    var m = App.meta.fromTmdb(o);
     var y = String(o.release_date || o.first_air_date || '');
     return {
       id: o.id,
       title: o.title || o.name || '',
-      year: y.slice(0, 4),
+      year: m.year || y.slice(0, 4),
       overview: String(o.overview || '').replace(/\s+/g, ' ').trim(),
-      rating: o.vote_average ? String(Math.round(o.vote_average * 10) / 10) : '',
+      rating: m.rating,
+      ratingMax: m.ratingMax,
+      genres: m.genres,
+      certification: '',
       poster: o.poster_path ? IMG + o.poster_path : '',
       backdrop: o.backdrop_path ? IMG_BIG + o.backdrop_path : ''
     };
+  }
+
+  /* Certificação etária (BR, com fallback US) — uma requisição extra por título,
+     somente quando o provedor não entregou classificação. */
+  function certFromResponse(data) {
+    var results = (data && data.results) || [], byIso = {}, i, j;
+    for (i = 0; i < results.length; i++) byIso[results[i].iso_3166_1] = results[i];
+    var entry = byIso.BR || byIso.US || null;
+    if (!entry) return '';
+    if (entry.release_dates) {
+      for (j = 0; j < entry.release_dates.length; j++) {
+        var c = entry.release_dates[j].certification;
+        if (c) return App.meta.age(c);
+      }
+    }
+    return entry.rating ? App.meta.age(entry.rating) : '';
+  }
+
+  function certification(item, info) {
+    if (!item || !info || !info.id) return Promise.resolve('');
+    if (item.age) return Promise.resolve('');
+    var tipo = item.t === 'series' ? 'tv' : 'movie';
+    var k = 'cert|' + tipo + '|' + info.id;
+    if (Object.prototype.hasOwnProperty.call(mem, k)) return Promise.resolve(mem[k]);
+    var noCache = doCache(k);
+    if (noCache !== undefined) { mem[k] = noCache; return Promise.resolve(noCache); }
+    if (!App.isOnline()) return Promise.resolve('');
+    var path = tipo === 'tv' ? '/tv/' + info.id + '/content_ratings' : '/movie/' + info.id + '/release_dates';
+    var r = url(path, { language: LANGS[0], extra: '' });
+    return enfileirar(function () {
+      return App.http.get(r.url, { json: true, timeout: 12000, headers: r.headers });
+    }).then(function (data) {
+      var cert = certFromResponse(data);
+      mem[k] = cert;
+      guardar(k, cert);
+      return cert;
+    }, function (e) {
+      App.log('tmdb cert', e && e.code, e && e.status);
+      return '';
+    });
   }
 
   /* ---------------------------------------------------------------- API --- */
@@ -217,6 +261,9 @@
         return null;
       });
     },
+
+    /* Certificação etária via TMDb (cache 30d); nunca rejeita. */
+    certification: certification,
 
     /* Preenche itens do catalogo sem bloquear a tela (usado onde a sinopse aparece
        junto com a lista). Silencioso de proposito. */

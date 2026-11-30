@@ -70,8 +70,8 @@
       var live = r[1].ok ? arr(r[1].v) : [], vod = r[3].ok ? arr(r[3].v) : [], ser = r[5].ok ? arr(r[5].v) : [];
       return Promise.all([
         mapAll(live, function (x) { var n = s(x.name); return { id: s(x.stream_id), t: 'live', n: n, ns: App.norm(n), c: catOf(x.category_id), l: s(x.stream_icon), tvg: s(x.epg_channel_id) }; }),
-        mapAll(vod, function (x) { var n = s(x.name); return { id: s(x.stream_id), t: 'movie', n: n, ns: App.norm(n), c: catOf(x.category_id), l: s(x.stream_icon), x: s(x.container_extension) || 'mp4', r: s(x.rating), a: Number(x.added) || 0, y: yearOf(x.year || x.releaseDate) || yearOf(n) }; }),
-        mapAll(ser, function (x) { var n = s(x.name); return { id: s(x.series_id), t: 'series', n: n, ns: App.norm(n), c: catOf(x.category_id), l: s(x.cover), p: s(x.plot), g: s(x.genre), y: yearOf(x.year || x.releaseDate || x.release_date), r: s(x.rating), a: Number(x.last_modified) || 0, bd: arr(x.backdrop_path)[0] || '' }; })
+        mapAll(vod, function (x) { var n = s(x.name), m = App.meta.fromXtreamInfo(x); return { id: s(x.stream_id), t: 'movie', n: n, ns: App.norm(n), c: catOf(x.category_id), l: s(x.stream_icon), x: s(x.container_extension) || 'mp4', r: m.r, rMax: m.rMax, age: m.age, g: m.g, a: Number(x.added) || 0, y: yearOf(x.year || x.releaseDate) || yearOf(n) }; }),
+        mapAll(ser, function (x) { var n = s(x.name), m = App.meta.fromXtreamInfo(x); return { id: s(x.series_id), t: 'series', n: n, ns: App.norm(n), c: catOf(x.category_id), l: s(x.cover), p: s(x.plot), g: m.g, age: m.age, y: yearOf(x.year || x.releaseDate || x.release_date), r: m.r, rMax: m.rMax, a: Number(x.last_modified) || 0, bd: arr(x.backdrop_path)[0] || '' }; })
       ]).then(function (it) {
         if (onProgress) onProgress(0.95);
         return {
@@ -94,14 +94,14 @@
         }).sort(function (a, b) { return a.e - b.e; });
         if (list.length) out.push({ n: sn, eps: list });
       });
-      return { info: { plot: s(info.plot), g: s(info.genre), y: yearOf(info.releaseDate || info.release_date), r: s(info.rating), cast: s(info.cast), l: s(info.cover), bd: arr(info.backdrop_path)[0] || '' }, seasons: out };
+      return { info: { plot: s(info.plot), g: App.meta.fromXtreamInfo(info).g, age: App.meta.fromXtreamInfo(info).age, y: yearOf(info.releaseDate || info.release_date), r: App.meta.fromXtreamInfo(info).r, rMax: App.meta.fromXtreamInfo(info).rMax, cast: s(info.cast), l: s(info.cover), bd: arr(info.backdrop_path)[0] || '' }, seasons: out };
     });
   }
 
   function vodInfo(c, id) {
     return App.http.get(api(c, 'get_vod_info', '&vod_id=' + encodeURIComponent(id)), { json: true, timeout: 20000 }).then(function (d) {
-      var i = (d && d.info) || {};
-      return { plot: s(i.plot || i.description), g: s(i.genre), y: yearOf(i.releasedate || i.release_date), dur: s(i.duration), r: s(i.rating), bd: arr(i.backdrop_path)[0] || '', l: s(i.movie_image) };
+      var i = (d && d.info) || {}, m = App.meta.fromXtreamInfo(i);
+      return { plot: s(i.plot || i.description), g: m.g, age: m.age, y: yearOf(i.releasedate || i.release_date), dur: s(i.duration), r: m.r, rMax: m.rMax, bd: arr(i.backdrop_path)[0] || '', l: s(i.movie_image) };
     });
   }
 

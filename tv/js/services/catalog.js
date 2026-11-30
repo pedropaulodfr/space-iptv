@@ -1,7 +1,7 @@
 /* Catalogo da lista ativa: cache em IndexedDB, atualizacao, indices e busca em memoria */
 (function (g) {
   'use strict';
-  var App = g.App, STALE = 6 * 3600 * 1000, seriesCache = {}, loading = false;
+  var App = g.App, STALE = 6 * 3600 * 1000, seriesCache = {}, vodCache = {}, loading = false;
   var TYPES = ['live', 'movie', 'series'];
 
   function index(d) {
@@ -83,7 +83,7 @@
 
     /* carrega do cache local (rapido, funciona offline) */
     init: function (list) {
-      seriesCache = {};
+      seriesCache = {}; vodCache = {};
       if (!list) { App.catalog.data = blank(); App.catalog.listId = null; App.bus.emit('catalog'); return Promise.resolve(false); }
       return App.idb.get('cat.' + list.id).then(function (c) {
         App.catalog.listId = list.id;
@@ -110,7 +110,7 @@
         d.warns = d.warns || [];
         return saveCache(list, d, now).then(function () {
           App.lists.patch(list.id, { updated: now, error: '', bytes: d.bytes || 0 });
-          seriesCache = {};
+          seriesCache = {}; vodCache = {};
           if (App.lists.active() && App.lists.active().id === list.id) {
             App.catalog.data = index(d); App.catalog.listId = list.id; App.catalog.updated = now;
           }
@@ -132,6 +132,35 @@
       return App.parental ? App.parental.filter(arr) : arr;
     },
     find: function (type, id) { return App.catalog.data.map[type][id] || null; },
+    catName: function (type, id) {
+      var cats = (App.catalog.data.cats && App.catalog.data.cats[type]) || [], i;
+      for (i = 0; i < cats.length; i++) if (cats[i] && cats[i].id === id) return cats[i].name || id;
+      return id || '';
+    },
+    genreOf: function (it) {
+      if (!it) return '';
+      if (it.g) return it.g;
+      return App.meta.genres('', App.catalog.catName(it.t, it.c));
+    },
+    metaOf: function (it) {
+      if (!it) return { y: '', g: '', r: '', rMax: 10, age: '', dur: '' };
+      return {
+        y: it.y || '', g: it.g || '', r: it.r || '', rMax: it.rMax || 10,
+        age: it.age || '', dur: it.d ? Math.round(it.d / 60) + ' min' : ''
+      };
+    },
+    /* incorpora metadados do provedor no item (cards seguintes já usam) */
+    absorb: function (it, info) {
+      if (!it || !info) return it;
+      if (!it.g && info.g) it.g = info.g;
+      if (!it.age && info.age) it.age = info.age;
+      if (!it.r && info.r) { it.r = info.r; it.rMax = info.rMax || 10; }
+      if (!it.y && info.y) it.y = info.y;
+      if (!it.p && info.plot) it.p = info.plot;
+      if (!it.l && info.l) it.l = info.l;
+      if (!it.bd && info.bd) it.bd = info.bd;
+      return it;
+    },
 
     search: function (q, types, limit) {
       var toks = App.norm(q).split(/\s+/).filter(Boolean), out = { live: [], movie: [], series: [] };
@@ -166,7 +195,12 @@
     },
     vodInfo: function (item, list) {
       if (list.type !== 'xtream') return Promise.resolve(null);
-      return App.lists.creds(list).then(function (c) { return App.xtream.vodInfo(c, item.id); }).then(null, function () { return null; });
+      var k = list.id + '|' + item.id;
+      if (vodCache[k]) return Promise.resolve(vodCache[k]);
+      return App.lists.creds(list).then(function (c) { return App.xtream.vodInfo(c, item.id); }).then(function (r) {
+        if (r) { vodCache[k] = r; App.catalog.absorb(item, r); }
+        return r;
+      }).then(null, function () { return null; });
     },
 
     /* URLs de reproducao (em ordem de tentativa). ep so para series. */

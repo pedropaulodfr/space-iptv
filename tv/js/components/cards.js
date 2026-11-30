@@ -53,7 +53,8 @@
       }
       c.appendChild(box);
       c.appendChild(App.el('div', 'ptitle', it.n));
-      var sub = o.sub != null ? o.sub : [it.y, it.g].filter(Boolean).join(' • ');
+      var genre = it.g || (App.catalog && App.catalog.genreOf ? App.catalog.genreOf(it) : '');
+      var sub = o.sub != null ? o.sub : [it.y, genre, it.r ? '★ ' + it.r : ''].filter(Boolean).join(' • ');
       c.appendChild(App.el('div', 'psub', sub));
       return c;
     },

@@ -107,12 +107,32 @@
         im.src = url; poster.appendChild(im);
       }
       function setBg(url) { if (/^https?:\/\//i.test(url || '')) bg.style.backgroundImage = 'url("' + url.replace(/["()\\]/g, '') + '")'; }
+      function addBadge(cls, text, aria, title) {
+        var b = App.el('span', 'badge' + (cls ? ' ' + cls : ''), text);
+        if (aria) b.setAttribute('aria-label', aria);
+        if (title) b.title = title;
+        meta.appendChild(b);
+      }
       function badges(o) {
         App.clear(meta);
-        [o.y, o.g, o.dur, o.r && o.r !== '0' ? '★ ' + o.r : ''].forEach(function (v) { if (v) meta.appendChild(App.el('span', 'badge', v)); });
+        if (!o) return;
+        if (o.y) addBadge('', String(o.y));
+        if (o.age) addBadge('age', o.age, 'Classificação indicativa: ' + o.age);
+        if (o.g) addBadge('genre', o.g, 'Gênero: ' + o.g, o.g);
+        if (o.dur) addBadge('', o.dur);
+        if (o.r) {
+          var max = Number(o.rMax) === 5 || /\/5$/.test(o.r) ? 5 : 10;
+          addBadge('rating', '★ ' + o.r, 'Avaliação: ' + o.r + ' de ' + max, 'Avaliação: ' + o.r + '/' + max);
+        }
       }
-      var m = { y: it.y, g: it.g, dur: it.d ? Math.round(it.d / 60) + ' min' : '', r: it.r };
-      badges(m); plot.textContent = it.p || '';
+      /* estado de metadados: provedor manda, TMDb só completa o que faltar */
+      var metaState = App.catalog.metaOf(it);
+      var tmdbMeta = { genres: '', rating: '', ratingMax: 10, certification: '' };
+      function renderMeta() {
+        var m = App.meta.merge(metaState, tmdbMeta, App.catalog.catName(it.t, it.c));
+        badges({ y: metaState.y, dur: metaState.dur, g: m.g, r: m.r, rMax: m.rMax, age: m.age });
+      }
+      renderMeta(); plot.textContent = it.p || '';
       setImg(it.l); setBg(it.bd || it.l);
 
       /* Sinopse do TMDb: preenche o que a lista nao trouxe (M3U quase nunca traz plot).
@@ -122,7 +142,17 @@
         if (!plot.textContent && t.overview) plot.textContent = t.overview;
         if (!it.l && t.poster) setImg(t.poster);
         if (!it.bd && t.backdrop) setBg(t.backdrop);
-        if (!it.y && t.year) badges({ y: t.year, g: it.g, r: it.r || t.rating });
+        if (!metaState.y && t.year) metaState.y = t.year;
+        if (!tmdbMeta.genres && t.genres) tmdbMeta.genres = t.genres;
+        if (!tmdbMeta.rating && t.rating) { tmdbMeta.rating = t.rating; tmdbMeta.ratingMax = t.ratingMax || 10; }
+        renderMeta();
+        if (!metaState.age && !tmdbMeta.certification) {
+          App.tmdb.certification(it, t).then(function (cert) {
+            if (!cert) return;
+            tmdbMeta.certification = cert;
+            renderMeta();
+          });
+        }
       });
 
       /* botoes */
@@ -169,7 +199,11 @@
         App.catalog.seriesInfo(it, list).then(function (r) {
           data = r;
           if (r.info) {
-            badges({ y: r.info.y || it.y, g: r.info.g || it.g, r: r.info.r || it.r });
+            if (r.info.y) metaState.y = r.info.y;
+            if (r.info.g) metaState.g = r.info.g;
+            if (r.info.age) metaState.age = r.info.age;
+            if (r.info.r) { metaState.r = r.info.r; metaState.rMax = r.info.rMax || 10; }
+            renderMeta();
             if (r.info.plot) plot.textContent = r.info.plot;
             if (r.info.l) setImg(r.info.l); if (r.info.bd) setBg(r.info.bd);
           }
@@ -188,7 +222,12 @@
       } else {
         App.catalog.vodInfo(it, list).then(function (r) {
           if (!r) return;
-          badges({ y: r.y || it.y, g: r.g || it.g, dur: r.dur || m.dur, r: r.r || it.r });
+          if (r.y) metaState.y = r.y;
+          if (r.g) metaState.g = r.g;
+          if (r.age) metaState.age = r.age;
+          if (r.r) { metaState.r = r.r; metaState.rMax = r.rMax || 10; }
+          if (r.dur) metaState.dur = r.dur;
+          renderMeta();
           if (r.plot) plot.textContent = r.plot;
           if (r.l) setImg(r.l); if (r.bd) setBg(r.bd);
         });
