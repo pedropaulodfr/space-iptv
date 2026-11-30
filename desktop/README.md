@@ -9,7 +9,7 @@ mesmo login, mesmas listas. **O módulo de administração fica só na web.**
   O **palco preenche a janela** e usa layout compacto: margem de segurança de 8px
   (em vez dos 48px da TV), altura de projeto reduzida em janelas mais largas que
   16:9 e barra de menu nativa auto-oculta (Alt mostra).
-- **Barra de rolagem própria** na grade de vídeos (e nas demais listas da tela):
+- **Metadados no detalhe**: classificação indicativa, gênero e nota/avaliação vêm do provedor (Xtream) e, quando faltam, do TMDb (gêneros/certificação BR), com cache; M3U usa a categoria como gênero quando é um gênero de verdade.\n- **Barra de rolagem própria** na grade de vídeos (e nas demais listas da tela):
   trilha sempre visível quando a lista rola, polegar claro de 24px com contraste
   alto, clique na trilha e arrasto. Fica acima dos cards (z-index 45) e continua
   clicável com o mouse sobre o último cartão. Também é **focável por teclado**
@@ -81,7 +81,7 @@ O E2E usa o backend de teste local em `http://127.0.0.1:8789`
 ## Instalador (NSIS)
 
 ```powershell
-npm run dist         # -> ../dist/desktop/SpaceIPTV-Setup-1.0.7.exe
+npm run dist         # -> ../dist/desktop/SpaceIPTV-Setup-1.1.0.exe
 ```
 
 - **Reinstalação/atualização não pergunta as pastas de novo**: o instalador grava

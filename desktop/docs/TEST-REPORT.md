@@ -8,7 +8,7 @@ Electron **40.6.0** (o 45.x crasha nesta build do Windows — ver Observações 
 
 ## 1. Suíte automatizada (`cd desktop; npm test`)
 
-**Resultado: 181/181 testes verdes** (`node --test "test/**/*.test.js"`, 0 falhas).
+**Resultado: 187/187 testes verdes** (`node --test "test/**/*.test.js"`, 0 falhas).
 
 | Arquivo | Cobre |
 |---|---|
@@ -93,7 +93,7 @@ cd desktop; npm run audit:playwright
 # gera desktop/docs/PLAYWRIGHT-AUDIT.md + capturas dist/desktop-shots/pw-*.png
 ```
 
-**Resultado: 29/29 PASS** (Playwright via `_electron`, sem baixar navegador — usa o
+**Resultado: 34/34 PASS** (Playwright via `_electron`, sem baixar navegador — usa o
 Electron do app). Cobre, no app real e com login/lista mock:
 
 | Área | O que foi verificado | Resultado |
@@ -157,6 +157,29 @@ Dois bugs reportados com download real:
   o scroll é reafirmado por ~0,5 s após recriar as linhas virtualizadas
   (`overflow-anchor: none`), eliminando o salto de ~1 linha ao arrastar/clicar/
   usar Home — o bug relatado na barra dos filmes.
+## 2.4 Metadados de filme/série (classificação, gênero e avaliação)
+
+- **Campos**: itens de catálogo passaram a aceitar `age` (classificação),
+  `g` (gênero) e `r`/`rMax` (nota e escala). São opcionais — catálogos em cache
+  antigos continuam funcionando.
+- **Xtream**: lista de filmes/séries e `get_vod_info`/`get_series_info` agora
+  aproveitam `mpaa_rating`/`age`, `genre`, `rating` e `rating_5based`
+  (normalizados pelo helper `tv/js/core/meta.js`).
+- **M3U**: gênero vem da categoria quando ela é plausível (`Filmes | Ação` →
+  “Ação”; “Filmes”/“Lançamentos” são ignorados). Nota/classificação vêm do TMDb
+  (gêneros por `genre_ids`, certificação BR/US por `release_dates`/
+  `content_ratings`) e o cache é versionado (`v:2`, 30 dias). Offline ou sem
+  dado: o badge correspondente não aparece.
+- **UI**: tela de detalhes mostra, na ordem, ano · **classificação** (badge
+  âmbar) · **gênero** · duração · **★ nota** (azul), com `aria-label`
+  (“Classificação indicativa: 12”, “Avaliação: 7,8 de 10”); cards mostram
+  gênero (inclusive fallback de categoria M3U) e “★ nota” quando o provedor já
+  entrega a nota. Nenhum badge vazio/“0”.
+- **Testes**: `desktop/test/unit/meta.test.js` (6 casos: idade, escala 10/5,
+  gêneros/limite, TMDb, `fromXtreamInfo`, precedência provedor > TMDb >
+  categoria) e 5 novos checks no Playwright (badges de idade/gênero/nota,
+  aria, fechamento e “sem metadados não inventa”). Mock Xtream atualizado com
+  `mpaa_rating`, `genre`, `rating`/`rating_5based`.
 ## 3. Segurança / embalagem
 
 ```text
@@ -173,7 +196,7 @@ node scripts/check-secrets.js --dist  -> OK, 90 arquivos de texto, 0 segredo/esc
 
 ```powershell
 cd desktop; npm run dist
-# -> dist/desktop/SpaceIPTV-Setup-1.0.7.exe
+# -> dist/desktop/SpaceIPTV-Setup-1.1.0.exe
 ```
 
 Instalação/desinstalação per-user (sem UAC) verificada nesta máquina com o
@@ -194,8 +217,8 @@ Estado anterior de testes (instalação antiga apontando para uma pasta temporá
 foi removido antes — o teste abaixo é de uma instalação **limpa** per-user:
 
 ```text
-instalador_sha256: 455b5fdde6f281b333c09e553873345f984aa4823a8b6cb2149a4e4c2c0a446c
-instalador_bytes: 104097706
+instalador_sha256: 948006a7517ef276f11e772ed1cd498fd4106c75c91fdcd646f62e74b00ef16d
+instalador_bytes: 104100640
 
 === 0. estado limpo ===
 run_space_iptv: (ausente)   run_space_iptv_desktop: (ausente)
@@ -203,7 +226,7 @@ registry_app: ausente       uninstall_key: (ausente)
 
 === 1. instalacao silenciosa (/S) ===
 install_exit: 0
-display_name: Space IPTV     display_version: 1.0.7     publisher: Space IPTV
+display_name: Space IPTV     display_version: 1.1.0     publisher: Space IPTV
 install_dir: C:\Users\pedro\AppData\Local\Programs\Space IPTV   (per-user, sem admin)
 app_exe: True                app_asar: True
 shortcut_desktop: True       shortcut_startmenu: True
