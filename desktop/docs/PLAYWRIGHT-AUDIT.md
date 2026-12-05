@@ -1,6 +1,6 @@
 # Space IPTV Desktop — auditoria Playwright (visual, usabilidade e acessibilidade)
 
-Gerado por `node scripts/audit-playwright.js` em 2026-11-30T23:21:10.388Z.
+Gerado por `node scripts/audit-playwright.js` em 2026-12-05T00:59:10.736Z.
 
 Ambiente: Windows 11 x64 · Electron 40.6.0 · Playwright (playwright-core) via `_electron` · backend de teste `http://127.0.0.1:8789`.
 
@@ -35,7 +35,7 @@ Resumo: **34/34 verificações PASS**.
 | PASS | acessibilidade | contraste do polegar >= 3:1 (componente de UI) | `ratio=7.32 bg=rgba(245, 247, 255, 0.62)` |
 | PASS | usabilidade | barra acessível mesmo com o mouse sobre o último card | `hit=vl-scrollthumb` |
 | PASS | usabilidade | clique na trilha rola a grade | `0 -> 4077` |
-| PASS | usabilidade | clique na trilha cai na posição certa (~35%) | `ratio=0.308` |
+| PASS | usabilidade | clique na trilha cai na posição certa (~35%) | `ratio=0.35` |
 | PASS | usabilidade | arrastar o polegar rola a grade | `1427 -> 591 armed={"armed":true,"cls":"vl-scroll on drag"}` |
 | PASS | acessibilidade | barra expõe aria-valuenow/valuetext | `{"top":591,"value":"591","text":"14% da lista"}` |
 | PASS | acessibilidade | barra navegável por teclado (PageDown/Home reais) | `{"focused":true,"before":591,"afterPage":1011,"afterHome":0}` |
@@ -46,9 +46,9 @@ Resumo: **34/34 verificações PASS**.
 | PASS | usabilidade | detalhe mostra avaliação | `{"text":"★ 7,8","cls":"badge rating","aria":"Avaliação: 7,8 de 10","title":"Avaliação: 7,8/10"}` |
 | PASS | usabilidade | detalhe fecha após inspecionar metadados | `` |
 | PASS | usabilidade | sem metadados não inventa badges | `[]` |
-| PASS | usabilidade | botão de tela cheia do player funciona (janela nativa) | `{"opened":{"ok":true,"id":"f1a26edc-5fa0-4dc7-b16e-8c233ca07eb8"},"nativeFs":true,"ui":{"flag":true,"label":true}}` |
+| PASS | usabilidade | botão de tela cheia do player funciona (janela nativa) | `{"opened":{"ok":true,"id":"d333d24c-9c93-4398-82e4-a57c418f6bc1"},"nativeFs":true,"ui":{"flag":true,"label":true}}` |
 | PASS | usabilidade | Esc sai da tela cheia do player sem fechar o vídeo | `{"exited":true,"playerOpen":true,"flagOff":true}` |
-| PASS | acessibilidade | foco visível ao navegar por teclado (setas) | `{"cls":"card poster focused","border":"rgba(71, 136, 255, 0.906)","glow":true,"w":154.42263793945312,"h":254.79736328125}` |
+| PASS | acessibilidade | foco visível ao navegar por teclado (setas) | `{"cls":"card poster focused","border":"rgba(99, 154, 255, 0.918)","glow":true,"w":154.54429626464844,"h":254.99807739257812}` |
 | PASS | acessibilidade | prefers-reduced-motion desliga animações decorativas | `{"duration":"0s","iteration":"1"}` |
 | PASS | acessibilidade | botões do Guia com >= 44px renderizados | `[{"w":83.5518798828125,"h":45.53333282470703},{"w":103.8394775390625,"h":45.53333282470703}]` |
 

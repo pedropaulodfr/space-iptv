@@ -8,7 +8,7 @@ Electron **40.6.0** (o 45.x crasha nesta build do Windows — ver Observações 
 
 ## 1. Suíte automatizada (`cd desktop; npm test`)
 
-**Resultado: 187/187 testes verdes** (`node --test "test/**/*.test.js"`, 0 falhas).
+**Resultado: 188 testes (`node --test "test/**/*.test.js"`): 183 pass, 5 skip, 0 falhas.**
 
 | Arquivo | Cobre |
 |---|---|
@@ -180,6 +180,16 @@ Dois bugs reportados com download real:
   categoria) e 5 novos checks no Playwright (badges de idade/gênero/nota,
   aria, fechamento e “sem metadados não inventa”). Mock Xtream atualizado com
   `mpaa_rating`, `genre`, `rating`/`rating_5based`.
+## 2.5 Duração e ajustes de layout na TV
+
+- **Duração** no detalhe agora vem de: `it.d` (M3U, segundos) → `duration` do
+  `get_vod_info` (HH:MM:SS) → `episode_run_time` da série → fallback TMDb
+  (`/movie/{id}` ou `/tv/{id}`, cache 30 dias) quando o provedor não informa.
+  Formatos normalizados: “1 h 50 min”, “45 min”, “45 min/ep” para séries.
+- **TV (Chromium 69)**: `flex gap` não existe nesse motor, então capa/título,
+  botões e badges ficavam colados. Foram adicionadas margens dentro de
+  `@supports not (gap: 1px)` (só o motor antigo aplica; navegadores modernos
+  usam o gap normal, sem dobrar). Pacote Tizen **1.1.1** instalado na TV.
 ## 3. Segurança / embalagem
 
 ```text
@@ -196,7 +206,7 @@ node scripts/check-secrets.js --dist  -> OK, 90 arquivos de texto, 0 segredo/esc
 
 ```powershell
 cd desktop; npm run dist
-# -> dist/desktop/SpaceIPTV-Setup-1.1.0.exe
+# -> dist/desktop/SpaceIPTV-Setup-1.1.1.exe
 ```
 
 Instalação/desinstalação per-user (sem UAC) verificada nesta máquina com o
@@ -217,8 +227,8 @@ Estado anterior de testes (instalação antiga apontando para uma pasta temporá
 foi removido antes — o teste abaixo é de uma instalação **limpa** per-user:
 
 ```text
-instalador_sha256: 948006a7517ef276f11e772ed1cd498fd4106c75c91fdcd646f62e74b00ef16d
-instalador_bytes: 104100640
+instalador_sha256: be22074b1b14c315deaa8b1dfbea06b61f7e1b78c92baa6c2fb973e6d7142909
+instalador_bytes: 104101277
 
 === 0. estado limpo ===
 run_space_iptv: (ausente)   run_space_iptv_desktop: (ausente)
@@ -226,7 +236,7 @@ registry_app: ausente       uninstall_key: (ausente)
 
 === 1. instalacao silenciosa (/S) ===
 install_exit: 0
-display_name: Space IPTV     display_version: 1.1.0     publisher: Space IPTV
+display_name: Space IPTV     display_version: 1.1.1     publisher: Space IPTV
 install_dir: C:\Users\pedro\AppData\Local\Programs\Space IPTV   (per-user, sem admin)
 app_exe: True                app_asar: True
 shortcut_desktop: True       shortcut_startmenu: True
