@@ -125,7 +125,7 @@
     if (c === 'offline') return 'Sem conexão com a internet. O guia salvo continua disponível.';
     if (c === 'timeout') return 'O guia de programação demorou demais para responder.';
     if (c === 'parse') return 'O guia de programação veio em um formato inesperado (gzip inválido?).';
-    if (c === 'gzip') return 'A fonte do guia está compactada (.gz), que a TV não descompacta. Use uma fonte XMLTV simples (ex.: xmltv.php do provedor) ou cadastre uma URL .xml.';
+    if (c === 'gzip') return 'Não foi possível descompactar a fonte do guia (.gz). Tente atualizar o guia ou usar uma fonte XMLTV simples.';
     if (src && src.kind === 'default') {
       return 'Não foi possível carregar a fonte pública de EPG. Verifique sua conexão ou troque/desligue a fonte em Configurações.';
     }
@@ -175,9 +175,11 @@
 
   /* Fonte publica padrao de `space.config.get().epgUrl` ('' = desligada). Best-effort:
      sem bridge (testes/browser) ou URL invalida nao ha fallback — segue o fluxo normal. */
+  var DEFAULT_EPG_URL = 'https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz';
   function defaultEpgSource() {
     var url = '';
     try { url = String(App.store.get('epgUrl', '') || '').trim(); } catch (e) { url = ''; }
+    if (!/^https?:\/\//i.test(url)) url = DEFAULT_EPG_URL;
     if (!/^https?:\/\//i.test(url)) return Promise.resolve(null);
     return Promise.resolve({ url: url, label: url, kind: 'default' });
   }
@@ -353,9 +355,13 @@
         if (done) return;
         if (x.status < 200 || x.status >= 300) return fail({ code: 'http', status: x.status });
         var bytes = new Uint8Array(x.response || []);
-        if (bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) return fail({ code: 'gzip' });
+        var raw = bytes;
+        if (bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+          if (!g.pako || typeof g.pako.inflate !== 'function') return fail({ code: 'gzip' });
+          try { raw = g.pako.inflate(bytes); } catch (e) { return fail({ code: 'parse' }); }
+        }
         var text;
-        try { text = new g.TextDecoder('utf-8').decode(bytes); } catch (e) { return fail({ code: 'parse' }); }
+        try { text = new g.TextDecoder('utf-8').decode(raw); } catch (e) { return fail({ code: 'parse' }); }
         done = true; if (timer) clearTimeout(timer);
         sink(text);
         resolve({ bytes: bytes.length });

@@ -5,7 +5,7 @@ compartilhado com o app desktop/web.
 
 ## Versão e metadados
 
-- Versão atual: **1.2.0** (`tv/config.xml`).
+- Versão atual: **1.2.1** (`tv/config.xml`).
 - Tela de detalhes de filme/série mostra:
   - ano;
   - classificação indicativa (badge âmbar);
@@ -19,12 +19,12 @@ compartilhado com o app desktop/web.
 
 - Item **Guia** no menu lateral e atalho nos cards da **TV ao vivo** (“Agora:” / “A seguir:”).
 - Fonte, em ordem: `url-tvg`/`x-tvg-url` do cabeçalho M3U → `xmltv.php` do Xtream
-  (automático). A fonte pública padrão fica desligada nesta versão.
+  (automático) → fonte pública padrão EPGShare01 BR1 (`epg_ripper_BR1.xml.gz`).
 - Parser XMLTV e cache em IndexedDB; guia com timeline por canal/horário, teclas
   direcionais, Enter para detalhes e Esc para fechar.
-- **Limitação do Tizen:** fontes `.gz` não são suportadas (Chromium 69 não tem
-  `DecompressionStream`). Use XMLTV simples, como o `xmltv.php` do provedor; se a
-  lista fornecer apenas `.gz`, cadastre/uso uma URL `.xml`.
+- **Gzip no Tizen:** o Chromium 69 não tem `DecompressionStream`; o app inclui o
+  `pako` (MIT/Zlib, `tv/js/vendor/pako_inflate.min.js`) para descompactar fontes
+  `.gz` como a padrão do EPGShare01.
 - O ícone de **Configurações** foi trocado pela engrenagem (antes era um símbolo
   de tema claro).
 ## Empacotar e instalar
