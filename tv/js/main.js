@@ -10,11 +10,19 @@
     series: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
     favs: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
-    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+    settings: '<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 8.9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/>',
+    guide: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M8 15h3M8 18h8"/>'
   };
+  function openGuide() {
+    if (App.desktop && App.desktop.guide && typeof App.desktop.guide.open === 'function') {
+      App.desktop.guide.open(App.lists && App.lists.active ? App.lists.active() : null);
+    }
+  }
+
   var MENU = [
     { id: 'home', label: 'Início', make: function () { return App.screens.home(App.shell); } },
     { id: 'live', label: 'TV ao vivo', make: function () { return App.screens.browse('live'); } },
+    { id: 'guide', label: 'Guia', act: openGuide },
     { id: 'movies', label: 'Filmes', make: function () { return App.screens.browse('movie'); } },
     { id: 'series', label: 'Séries', make: function () { return App.screens.browse('series'); } },
     { id: 'search', label: 'Pesquisa', make: function () { return App.screens.results('search'); } },
@@ -47,6 +55,7 @@
   }
 
   function show(i) {
+    if (items[i].act) { items[i].act(); paintMenu(); return; }
     if (cur) { cur.unmount(); App.clear(screenEl); }
     curIdx = i; cur = items[i].make(); cur.mount(screenEl);
     paintMenu();
@@ -58,6 +67,7 @@
     goto: function (id) {
       var i; for (i = 0; i < items.length; i++) if (items[i].id === id) break;
       if (i >= items.length) return;
+      if (items[i].act) { items[i].act(); menuIdx = i; paintMenu(); return; }
       show(i); menuIdx = i; App.shell.intoScreen();
     },
     intoScreen: function () {
@@ -82,7 +92,11 @@
       }
       if (a === 'up') { if (menuIdx > 0) { menuIdx--; paintMenu(); } return true; }
       if (a === 'down') { if (menuIdx < items.length - 1) { menuIdx++; paintMenu(); } return true; }
-      if (a === 'ok' || a === 'right') { if (menuIdx !== curIdx) show(menuIdx); App.shell.intoScreen(); return true; }
+      if (a === 'ok' || a === 'right') {
+        if (items[menuIdx].act) { items[menuIdx].act(); paintMenu(); return true; }
+        if (menuIdx !== curIdx) show(menuIdx);
+        App.shell.intoScreen(); return true;
+      }
       if (a === 'back') { confirmExit(); return true; }
       return true;
     }

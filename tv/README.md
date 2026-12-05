@@ -5,7 +5,7 @@ compartilhado com o app desktop/web.
 
 ## Versão e metadados
 
-- Versão atual: **1.1.1** (`tv/config.xml`).
+- Versão atual: **1.2.0** (`tv/config.xml`).
 - Tela de detalhes de filme/série mostra:
   - ano;
   - classificação indicativa (badge âmbar);
@@ -15,6 +15,18 @@ compartilhado com o app desktop/web.
 - O visual da TV usa badges de 16px (`body.tv`) e margens dentro de
   `@supports not (gap: 1px)`, porque o Chromium 69 da TV não suporta `flex gap`.
 
+## EPG (guia de programação)
+
+- Item **Guia** no menu lateral e atalho nos cards da **TV ao vivo** (“Agora:” / “A seguir:”).
+- Fonte, em ordem: `url-tvg`/`x-tvg-url` do cabeçalho M3U → `xmltv.php` do Xtream
+  (automático) → URL configurada (padrão desligada).
+- Parser XMLTV e cache em IndexedDB; guia com timeline por canal/horário, teclas
+  direcionais, Enter para detalhes e Esc para fechar.
+- **Limitação do Tizen:** fontes `.gz` não são suportadas (Chromium 69 não tem
+  `DecompressionStream`). Use XMLTV simples, como o `xmltv.php` do provedor; se a
+  lista fornecer apenas `.gz`, cadastre/uso uma URL `.xml`.
+- O ícone de **Configurações** foi trocado pela engrenagem (antes era um símbolo
+  de tema claro).
 ## Empacotar e instalar
 
 ```powershell
