@@ -147,6 +147,16 @@ body.playing #shell,body.playing #overlays{visibility:hidden}
 .tv .det-meta{gap:14px}
 .tv .det-meta .badge{padding:5px 14px;font-size:16px;line-height:22px}
 .tv .det-meta .badge.genre{max-width:520px}
+/* Chromium 69 da TV não suporta flex gap: margens fazem o espaçamento.
+   O @supports garante que navegadores modernos usem só o gap (sem dobrar). */
+@supports not (gap: 1px) {
+  .tv .det-main > .det-info{margin-left:56px}
+  .tv .det-btns .btn + .btn{margin-left:18px}
+  .tv .det-meta .badge + .badge{margin-left:12px}
+  .tv .det-meta .badge{margin-bottom:6px}
+  .tv .seasons .btn + .btn{margin-left:12px}
+  .tv .seasons .btn{margin-bottom:4px}
+}
 .det-plot{font-size:19px;line-height:30px;color:rgba(245,247,255,.82);max-height:150px;overflow:hidden;margin-bottom:26px}
 .det-btns{display:flex;gap:18px;margin-bottom:24px;padding:6px}
 .seasons{display:flex;gap:12px;padding:8px 6px;flex-wrap:nowrap;overflow:hidden}

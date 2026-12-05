@@ -48,6 +48,35 @@
     return raw;                       /* PG-13, R, TV-MA, 12A… */
   }
 
+  /* duração -> "1 h 50 min" | "45 min" | "45 min/ep" | '' */
+  function duration(value, unit) {
+    if (value == null) return '';
+    var mins = 0;
+    if (typeof value === 'number') {
+      if (!isFinite(value) || value <= 0) return '';
+      mins = unit === 'seconds' ? value / 60 : value;
+    } else {
+      var raw = clean(value);
+      if (!raw) return '';
+      if (/^-?\d+(?:\.\d+)?$/.test(raw)) {
+        mins = Number(raw);
+        if (unit === 'seconds') mins = mins / 60;
+      } else {
+        var m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(raw);
+        if (!m) return raw;
+        /* HH:MM:SS quando tem 3 partes; MM:SS quando tem 2 */
+        mins = m[3]
+          ? Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 60
+          : Number(m[1]) + Number(m[2]) / 60;
+      }
+    }
+    if (!isFinite(mins) || mins <= 0) return '';
+    mins = Math.round(mins);
+    var h = Math.floor(mins / 60), mm = mins % 60;
+    if (h > 0) return h + ' h' + (mm ? ' ' + (mm < 10 ? '0' + mm : mm) + ' min' : '');
+    return mins + ' min';
+  }
+
   /* nota -> { text, value, max } | null */
   function rating(value, scale) {
     var raw = clean(value).replace(',', '.');
@@ -144,6 +173,7 @@
     age: age,
     rating: rating,
     genres: genres,
+    duration: duration,
     genreList: genreList,
     categoryGenre: categoryGenre,
     tmdbGenres: tmdbGenres,

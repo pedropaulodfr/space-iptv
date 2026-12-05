@@ -146,6 +146,13 @@
         if (!tmdbMeta.genres && t.genres) tmdbMeta.genres = t.genres;
         if (!tmdbMeta.rating && t.rating) { tmdbMeta.rating = t.rating; tmdbMeta.ratingMax = t.ratingMax || 10; }
         renderMeta();
+        if (!metaState.dur && App.tmdb && typeof App.tmdb.runtime === 'function') {
+          App.tmdb.runtime(it, t).then(function (mins) {
+            if (!mins || metaState.dur) return;
+            metaState.dur = App.meta.duration(mins, 'minutes') + (isSeries ? '/ep' : '');
+            renderMeta();
+          });
+        }
         if (!metaState.age && !tmdbMeta.certification) {
           App.tmdb.certification(it, t).then(function (cert) {
             if (!cert) return;
@@ -203,6 +210,7 @@
             if (r.info.g) metaState.g = r.info.g;
             if (r.info.age) metaState.age = r.info.age;
             if (r.info.r) { metaState.r = r.info.r; metaState.rMax = r.info.rMax || 10; }
+            if (r.info.dur) metaState.dur = App.meta.duration(r.info.dur, 'minutes') + (isSeries ? '/ep' : '');
             renderMeta();
             if (r.info.plot) plot.textContent = r.info.plot;
             if (r.info.l) setImg(r.info.l); if (r.info.bd) setBg(r.info.bd);
@@ -226,7 +234,7 @@
           if (r.g) metaState.g = r.g;
           if (r.age) metaState.age = r.age;
           if (r.r) { metaState.r = r.r; metaState.rMax = r.rMax || 10; }
-          if (r.dur) metaState.dur = r.dur;
+          if (r.dur) metaState.dur = App.meta.duration(r.dur);
           renderMeta();
           if (r.plot) plot.textContent = r.plot;
           if (r.l) setImg(r.l); if (r.bd) setBg(r.bd);

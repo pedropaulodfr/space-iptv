@@ -146,7 +146,7 @@
       if (!it) return { y: '', g: '', r: '', rMax: 10, age: '', dur: '' };
       return {
         y: it.y || '', g: it.g || '', r: it.r || '', rMax: it.rMax || 10,
-        age: it.age || '', dur: it.d ? Math.round(it.d / 60) + ' min' : ''
+        age: it.age || '', dur: App.meta.duration(it.d, 'seconds')
       };
     },
     /* incorpora metadados do provedor no item (cards seguintes já usam) */

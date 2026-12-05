@@ -237,6 +237,32 @@
     });
   }
 
+  /* Duração (minutos) para quando o provedor não informar. Filme: `runtime`;
+     série: `episode_run_time[0]`. Cache de 30 dias; nunca rejeita. */
+  function runtime(item, info) {
+    if (!item || !info || !info.id) return Promise.resolve(0);
+    var tipo = item.t === 'series' ? 'tv' : 'movie';
+    var k = 'run|' + tipo + '|' + info.id;
+    if (Object.prototype.hasOwnProperty.call(mem, k)) return Promise.resolve(mem[k]);
+    var noCache = doCache(k);
+    if (noCache !== undefined) { mem[k] = noCache; return Promise.resolve(noCache); }
+    if (!App.isOnline()) return Promise.resolve(0);
+    var r = url('/' + tipo + '/' + info.id, { language: LANGS[0], extra: '' });
+    return enfileirar(function () {
+      return App.http.get(r.url, { json: true, timeout: 12000, headers: r.headers });
+    }).then(function (data) {
+      var mins = 0;
+      if (tipo === 'movie') mins = Number(data && data.runtime) || 0;
+      else {
+        var arr = data && data.episode_run_time;
+        mins = Array.isArray(arr) && arr.length ? Number(arr[0]) || 0 : 0;
+      }
+      mem[k] = mins;
+      guardar(k, mins);
+      return mins;
+    }, function () { return 0; });
+  }
+
   /* ---------------------------------------------------------------- API --- */
   App.tmdb = {
     /* metadados de um item do catalogo (movie/series). Nunca rejeita: resolve null. */
@@ -261,6 +287,9 @@
         return null;
       });
     },
+
+    /* Duração em minutos (cache 30d); nunca rejeita. */
+    runtime: runtime,
 
     /* Certificação etária via TMDb (cache 30d); nunca rejeita. */
     certification: certification,

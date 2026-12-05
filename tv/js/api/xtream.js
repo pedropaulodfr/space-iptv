@@ -86,6 +86,7 @@
     return App.http.get(api(c, 'get_series_info', '&series_id=' + encodeURIComponent(id)), { json: true, timeout: 30000 }).then(function (d) {
       if (!d || typeof d !== 'object') throw { code: 'parse' };
       var info = d.info || {}, eps = d.episodes || {}, out = [];
+      var ert = info.episode_run_time, runTime = Array.isArray(ert) ? ert[0] : ert;
       if (Object.prototype.toString.call(eps) === '[object Array]') { var o = {}; eps.forEach(function (list, i) { o[i + 1] = list; }); eps = o; }
       Object.keys(eps).map(Number).sort(function (a, b) { return a - b; }).forEach(function (sn) {
         var list = arr(eps[sn]).map(function (e) {
@@ -94,7 +95,7 @@
         }).sort(function (a, b) { return a.e - b.e; });
         if (list.length) out.push({ n: sn, eps: list });
       });
-      return { info: { plot: s(info.plot), g: App.meta.fromXtreamInfo(info).g, age: App.meta.fromXtreamInfo(info).age, y: yearOf(info.releaseDate || info.release_date), r: App.meta.fromXtreamInfo(info).r, rMax: App.meta.fromXtreamInfo(info).rMax, cast: s(info.cast), l: s(info.cover), bd: arr(info.backdrop_path)[0] || '' }, seasons: out };
+      return { info: { plot: s(info.plot), g: App.meta.fromXtreamInfo(info).g, age: App.meta.fromXtreamInfo(info).age, y: yearOf(info.releaseDate || info.release_date), r: App.meta.fromXtreamInfo(info).r, rMax: App.meta.fromXtreamInfo(info).rMax, dur: runTime ? String(runTime) : '', cast: s(info.cast), l: s(info.cover), bd: arr(info.backdrop_path)[0] || '' }, seasons: out };
     });
   }
 
