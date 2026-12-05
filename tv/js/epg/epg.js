@@ -882,7 +882,7 @@
     });
     p = p.then(function (s) {
       delete busy[id];
-      if (s && s.status === 'none') throw { code: 'none', message: 'Esta lista não fornece EPG e a fonte pública padrão está desligada em Configurações.', silent: true };
+      if (s && s.status === 'none') throw { code: 'none', message: 'Esta lista não fornece EPG (sem url-tvg no M3U nem xmltv.php no Xtream).', silent: true };
       if (s && s.error) throw { code: 'epg', message: s.error, silent: true };
       return s;
     }, function (e) {

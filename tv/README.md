@@ -19,7 +19,7 @@ compartilhado com o app desktop/web.
 
 - Item **Guia** no menu lateral e atalho nos cards da **TV ao vivo** (“Agora:” / “A seguir:”).
 - Fonte, em ordem: `url-tvg`/`x-tvg-url` do cabeçalho M3U → `xmltv.php` do Xtream
-  (automático) → URL configurada (padrão desligada).
+  (automático). A fonte pública padrão fica desligada nesta versão.
 - Parser XMLTV e cache em IndexedDB; guia com timeline por canal/horário, teclas
   direcionais, Enter para detalhes e Esc para fechar.
 - **Limitação do Tizen:** fontes `.gz` não são suportadas (Chromium 69 não tem
