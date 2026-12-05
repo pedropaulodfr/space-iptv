@@ -28,6 +28,16 @@ test('nota: escala 10, escala 5 e inválidos', () => {
   assert.equal(meta.rating('', 10), null);
 });
 
+test('duração: segundos, HH:MM:SS e minutos', () => {
+  assert.equal(meta.duration('1:50:00'), '1 h 50 min');
+  assert.equal(meta.duration('45:30'), '46 min');
+  assert.equal(meta.duration(6600, 'seconds'), '1 h 50 min');
+  assert.equal(meta.duration(45), '45 min');
+  assert.equal(meta.duration('110'), '1 h 50 min');
+  assert.equal(meta.duration('-1', 'seconds'), '');
+  assert.equal(meta.duration(''), '');
+});
+
 test('gênero: lista, limite de 2 e categoria M3U plausível', () => {
   assert.equal(meta.genres('Ação, Aventura, Drama'), 'Ação, Aventura');
   assert.equal(meta.genres('Ação;Ação;Comédia'), 'Ação, Comédia');
